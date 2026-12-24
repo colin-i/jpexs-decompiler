@@ -59,25 +59,16 @@ jobs:
       git config --global user.email "actions@github.com"
 
       # Automatically accept the patch name prompt.
-      VISUAL=true EDITOR=true dpkg-source --commit --include-removal . "$version"
+      VISUAL=true EDITOR=true dpkg-source --commit --include-binaries --include-removal . "$version"
+
+      debuild -S -us -uc
 
       # Return only the generated packaging changes to the checkout.
-      rsync -a --delete debian/patches/ ../in/debian/patches/
-      mkdir -p ../in/debian/source/include-binaries
-      if [ -d debian/source/include-binaries ]; then
-       rsync -a --delete debian/source/include-binaries/ \
-         ../in/debian/source/include-binaries/
-      fi
-
+      rsync -a debian/patches/ ../in/debian/patches/
       cd ../in
-      git add debian/patches/ debian/source/include-binaries/
-      if ! git diff --cached --quiet; then
-       git commit -m "Auto-add patch from dpkg-source --commit"
-      fi
-
-      cd ..
-      debuild -S -us -uc
-      git -C in push origin HEAD:test
+      git add debian/patches
+      git commit -m "Auto-add patch from dpkg-source --commit"
+      git push origin HEAD:test
    - name: unsigned debs
      uses: actions/upload-artifact@v4
      with:
