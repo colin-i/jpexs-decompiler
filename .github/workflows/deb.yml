@@ -34,7 +34,7 @@ jobs:
       # dpkg-source expects the conventional orig tarball name.
       ln -s "$origf" "$origln"
 
-      rm -r source
+      if [ -e source ]; then rm -r source; fi
       mkdir source
       tar -xzf "$origf" --strip-components=1 -C source
 
