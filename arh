@@ -1,12 +1,14 @@
 set -e
 
-git rebase master
-echo ~/test/remote/pushforce jpexs-decompiler
-echo -n ~/test/remote/pushforce jpexs-decompiler | xclip -sel clip
-~/test/git/hub/brul test jpexs-decompiler
+if [ -z "$no_rebase" ]; then
+	git rebase master
+	echo ~/test/remote/pushforce jpexs-decompiler
+	echo -n ~/test/remote/pushforce jpexs-decompiler | xclip -sel clip
+	~/test/git/hub/brul test jpexs-decompiler
+fi
 
 ver=$(head -1 debian/changelog | grep -Po '(?<=\()[^)]*')
-ver=${ver//-/.}
+#ver=${ver//-/.}
 ver=${ver%+*}+$(( ${ver##*+} + 1 ))
 dch --distribution=bionic -v ${ver}
 ~/test/bots/sync
